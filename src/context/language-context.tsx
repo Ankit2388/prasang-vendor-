@@ -15,7 +15,14 @@ const messagesMap: Record<Locale, MessagesType> = {
 interface LanguageContextType {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (path: string, fallback?: string) => string;
+  t: (path: string, fallback?: string, params?: Record<string, string | number>) => string;
+}
+
+function interpolate(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in params ? String(params[key]) : match
+  );
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -43,7 +50,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = newLocale;
   };
 
-  const t = (path: string, fallback?: string): string => {
+  const t = (
+    path: string,
+    fallback?: string,
+    params?: Record<string, string | number>
+  ): string => {
     const keys = path.split('.');
     const activeMessages = messagesMap[locale] || enMessages;
 
@@ -60,13 +71,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           if (enCurrent && typeof enCurrent === 'object' && k in enCurrent) {
             enCurrent = enCurrent[k];
           } else {
-            return fallback || path;
+            return interpolate(fallback || path, params);
           }
         }
-        return typeof enCurrent === 'string' ? enCurrent : fallback || path;
+        return interpolate(
+          typeof enCurrent === 'string' ? enCurrent : fallback || path,
+          params
+        );
       }
     }
-    return typeof current === 'string' ? current : fallback || path;
+    return interpolate(typeof current === 'string' ? current : fallback || path, params);
   };
 
   return (

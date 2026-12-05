@@ -7,6 +7,14 @@
     --app-primary-hover: #C83E12;
     --app-primary-100: #FBEFE5;
     --app-primary-50: #FFF6F1;
+    --app-primary-text: #9C2F0C;
+    --app-primary-border: #F3C3AE;
+    --app-success: #047857;
+    --app-success-bg: #ECFDF5;
+    --app-success-border: #6EE7B7;
+    --app-success-text: #065F46;
+    --app-success-badge-bg: #047857;
+    --app-success-badge-text: #FFFFFF;
     --app-background: #FDF6F2;
     --app-surface: #FDFAF9;
     --app-surface-2: #F9F3F0;
@@ -25,6 +33,14 @@
     --app-primary-hover: #0B3D26;
     --app-primary-100: #E8F5E9;
     --app-primary-50: #F2F9F4;
+    --app-primary-text: #0B3D26;
+    --app-primary-border: #A7D7B8;
+    --app-success: #0F766E;
+    --app-success-bg: #F0FDFA;
+    --app-success-border: #5EEAD4;
+    --app-success-text: #115E59;
+    --app-success-badge-bg: #0F766E;
+    --app-success-badge-text: #FFFFFF;
     --app-background: #F4F7F5;
     --app-surface: #FCFDFD;
     --app-surface-2: #EBF1EE;
@@ -44,6 +60,14 @@
   --color-primary-hover: var(--app-primary-hover);
   --color-primary-100: var(--app-primary-100);
   --color-primary-50: var(--app-primary-50);
+  --color-primary-text: var(--app-primary-text);
+  --color-primary-border: var(--app-primary-border);
+  --color-success: var(--app-success);
+  --color-success-bg: var(--app-success-bg);
+  --color-success-border: var(--app-success-border);
+  --color-success-text: var(--app-success-text);
+  --color-success-badge-bg: var(--app-success-badge-bg);
+  --color-success-badge-text: var(--app-success-badge-text);
   --color-background: var(--app-background);
   --color-surface: var(--app-surface);
   --color-surface-2: var(--app-surface-2);
@@ -79,4 +103,17 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--app-text-muted);
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-slide-up 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
