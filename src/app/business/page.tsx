@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
+import { CuisineTagPicker } from '@/components/business/cuisine-tag-picker';
+import { dedupe, parseCuisinesFromApi } from '@/lib/cuisine-utils';
 import { DayOfWeek } from '@/types/business.types';
 import {
   Store,
@@ -43,7 +45,7 @@ const DAYS: DayOfWeek[] = [
 const businessFormSchema = z.object({
   businessName: z.string().min(2, 'Business name must be at least 2 characters'),
   description: z.string().optional(),
-  cuisineTypesString: z.string().optional(),
+  cuisineTypes: z.array(z.string()).optional(),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -91,6 +93,7 @@ export default function BusinessPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -99,7 +102,7 @@ export default function BusinessPage() {
     defaultValues: {
       businessName: '',
       description: '',
-      cuisineTypesString: '',
+      cuisineTypes: [],
       address: '',
       city: '',
       state: '',
@@ -126,7 +129,7 @@ export default function BusinessPage() {
       reset({
         businessName: business.businessName || '',
         description: business.description || '',
-        cuisineTypesString: (business.cuisineTypes || []).join(', '),
+        cuisineTypes: parseCuisinesFromApi(business.cuisineTypes),
         address: business.address || '',
         city: business.city || '',
         state: business.state || '',
@@ -154,12 +157,7 @@ export default function BusinessPage() {
   // Create or Update Mutation
   const saveMutation = useMutation({
     mutationFn: async (data: BusinessFormData) => {
-      const cuisineTypes = data.cuisineTypesString
-        ? data.cuisineTypesString
-            .split(',')
-            .map((c) => c.trim())
-            .filter(Boolean)
-        : [];
+      const cuisineTypes = dedupe(data.cuisineTypes || []);
 
       const payload = {
         businessName: data.businessName,
@@ -305,14 +303,17 @@ export default function BusinessPage() {
                 {...register('description')}
               />
 
-              <Input
-                label={t('business.cuisines', 'Cuisine Specialties')}
-                placeholder={t(
-                  'business.cuisinesPlaceholder',
-                  'e.g. Gujarati, North Indian, South Indian, Continental, Chinese'
+              <Controller
+                name="cuisineTypes"
+                control={control}
+                render={({ field }) => (
+                  <CuisineTagPicker
+                    id="cuisineTypes"
+                    label={t('business.cuisines', 'Cuisine Specialties')}
+                    value={field.value ?? []}
+                    onChange={field.onChange}
+                  />
                 )}
-                helperText="Separate multiple cuisines with commas"
-                {...register('cuisineTypesString')}
               />
             </CardContent>
           </Card>
